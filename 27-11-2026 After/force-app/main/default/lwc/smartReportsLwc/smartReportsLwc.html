@@ -1,0 +1,1428 @@
+<template>
+     <div class="main-container custom-scroll">
+          <template if:true={isMenuContainer}>
+                         <div class="menu-container">
+                              <div class="menu-item1" onclick={handleSales}>Build Your Report    
+                              </div>
+                         </div>
+          </template>
+     <div class="slds-m-around_medium">
+          <template if:true={isBuilderView}>
+               <div class="slds-m-bottom_x-small">
+
+                    <!-- Shift Report Card -->
+
+                         <div class="slds-grid slds-gutters">
+                              <!-- Dropdown -->
+                              <div class="slds-col slds-size_1-of-4">
+                                   <lightning-combobox
+                                        label="Report Type"
+                                        value={selectedReportKey}
+                                        options={reportTypeOptions}
+                                        placeholder="Select a Report Type"
+                                        onchange={handleReportDropdownChange}
+                                        required>
+                                   </lightning-combobox>
+                              </div>
+                              <!-- Facility -->
+                              <div class="slds-col slds-size_1-of-4">
+                                   <lightning-combobox
+                                        label="Facility"
+                                        value={selectedFacilityId}
+                                        options={facilityOptions}
+                                        placeholder="Select a Facility"
+                                        onchange={handleFacilityChange}
+                                        required>
+                                   </lightning-combobox>
+                              </div>
+
+                         </div>
+               </div>
+     
+               <!-- ================= SHIFT REPORT SECTION ================= -->
+               <template if:true={isStaffBasedReport}>
+                    <div>
+
+                         <p class="slds-text-title_bold slds-m-bottom_small">Shift Report Filters</p>
+                         <!-- TAB HEADER -->
+                         <div class="tab-header">
+                              <button
+                                   class={allStaffTabClass}
+                                   onclick={handleAllStaffClick}>
+                                   All Staff
+                              </button>
+                              <!-- <button
+                                   class={individualStaffTabClass}
+                                   onclick={handleIndividualStaffClick}>
+                                   Individual Staff
+                              </button> -->
+                         </div>
+                    
+                    
+                         <!-- ========== ALL STAFF TEMPLATE ========== -->
+                         <template if:true={isAllStaff}>
+                              <div class="insideTable">
+                                   <div class="slds-grid slds-wrap">
+                                        <template for:each={roleCheckboxes} for:item="role">
+                                             <div key={role.value} class="slds-col slds-size_1-of-4">
+                                                  <lightning-input
+                                                       type="checkbox"
+                                                       label={role.label}
+                                                       value={role.value}
+                                                       checked={role.checked}
+                                                       onchange={handleRoleCheckboxChange}>
+                                                  </lightning-input>
+                                             </div>
+                                        </template>
+                                   </div>
+                              </div>
+
+                                   <!-- OTHER FILTERS  onchange={handleChange}   -->
+                                   <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                                   <template if:true={isShiftReport}>
+                                        <div class="slds-col slds-size_1-of-4">                       
+                                             <lightning-combobox 
+                                                  label="Employment Type"
+                                                  value={selectedEmploymentType}
+                                                  options={employmentTypeOptions}
+                                                  onchange={handleChange}
+                                             ></lightning-combobox>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-4">
+                                             <lightning-combobox 
+                                                  label="Location"
+                                                  value={selectedLocation}
+                                                  options={locationOptions}
+                                                  onchange={handleChange}
+                                             ></lightning-combobox>
+                                        </div>
+                                   </template>
+                                   <!-- <div class="slds-grid slds-grid_vertical slds-gutters"> -->
+
+                                        <div class="slds-col slds-size_1-of-4">
+                                             <lightning-combobox 
+                                                  label="Date Range"
+                                                  value={selectedDateRange}
+                                                  options={dateRangeOptions}
+                                                  onchange={handleDateRangeChange}                             
+                                             ></lightning-combobox>
+
+                                        </div>
+                                        <template if:true={isCustomRange}>
+                                             <div class="slds-grid slds-gutters slds-m-top_small">
+                                                  <div class="slds-col slds-size_1-of-2">
+                                                       <lightning-input
+                                                            type="date"
+                                                            label="From Date"
+                                                            value={startDate}
+                                                            onchange={handleFromDateChange}>
+                                                       </lightning-input>
+                                                  </div>
+
+                                                  <div class="slds-col slds-size_1-of-2">
+                                                       <lightning-input
+                                                            type="date"
+                                                            label="To Date"
+                                                            value={endDate}
+                                                            onchange={handleToDateChange}>
+                                                       </lightning-input>
+                                                  </div>
+                                        </div>
+                                        </template>
+                              <!-- </div> -->
+                         
+                         </div>
+                         </template>
+
+                         <!-- ========== INDIVIDUAL STAFF TEMPLATE ========== -->
+                         <template if:true={isIndividualStaff}>
+                              <div class="insideTable">
+                                   <div class="slds-grid slds-wrap">
+                                        <template for:each={roleCheckboxes} for:item="role">
+                                             <div key={role.value} class="slds-col slds-size_1-of-4">
+                                                  <lightning-input
+                                                       type="checkbox"
+                                                       label={role.label}
+                                                       value={role.value}
+                                                       checked={role.checked}
+                                                       onchange={handleRoleCheckboxChange}>
+                                                  </lightning-input>
+                                             </div>
+                                        </template>
+                                   </div>
+                              </div>
+                              <div class="slds-col slds-size_4-of-12 staff-search-container">               
+                                   <lightning-input
+                                        type="search"
+                                        label="Search Staff"
+                                        placeholder="Search by name"
+                                        value={selectedStaffName}
+                                        onchange={handleStaffSearch}
+                                        onfocus={handleStaffSearchFocus}>
+                                   </lightning-input>
+                              
+
+                              
+                              <template if:true={showStaffDropdown}>
+                                   <template if:true={filteredStaffList.length}>
+                                                  <ul class="slds-listbox slds-listbox_vertical slds-dropdown slds-dropdown_fluid staff-dropdown"
+                                                  role="listbox">
+                                             <template for:each={filteredStaffList} for:item="s">
+                                                  <li key={s.Id}
+                                                       role="presentation"
+                                                       class="slds-listbox__item"
+                                                       data-id={s.Id}
+                                                       onclick={handleStaffSelect}>
+                                                       <div
+                                                            class="slds-media slds-listbox__option slds-listbox__option_plain slds-media_small
+                                                            {s.Id === selectedStaffId ? 'slds-is-selected' : ''}">
+                                                            <span class="slds-media__body">
+                                                            <span class="slds-truncate">{s.Name}</span>
+                                                            </span>
+                                                       </div>
+                                                  </li>
+                                             </template>
+                                        </ul>
+                                   </template>
+                         </template>
+                         </div>
+               
+
+
+
+                              <!-- OTHER FILTERS -->
+                              <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                                   <!-- <div class="slds-col slds-size_1-of-3">
+                                        <lightning-combobox label="Employment Type" placeholder="Select an Employment Type"></lightning-combobox>
+                                   </div> -->
+                                   <div class="slds-col slds-size_1-of-4">
+                                        <lightning-combobox label="Location"
+                                             value={selectedLocation}
+                                             options={locationOptions}
+                                             onchange={handleChange}>
+                                        </lightning-combobox>
+                                   </div>
+                                   <div class="slds-col slds-size_1-of-4">
+                                        <lightning-combobox 
+                                        label="Date Range"
+                                        value={selectedDateRange}
+                                        options={dateRangeOptions}
+                                        onchange={handleDateRangeChange}
+                                        ></lightning-combobox>
+                                   </div>
+                                   <template if:true={isCustomRange}>
+                                        <div class="slds-grid slds-gutters slds-m-top_small">
+                                        <div class="slds-col slds-size_1-of-2">
+                                             <lightning-input
+                                                  type="date"
+                                                  label="From Date"
+                                                  value={startDate}
+                                                  onchange={handleFromDateChange}>
+                                             </lightning-input>
+                                        </div>
+
+                                        <div class="slds-col slds-size_1-of-2">
+                                             <lightning-input
+                                                  type="date"
+                                                  label="To Date"
+                                                  value={endDate}
+                                                  onchange={handleToDateChange}>
+                                             </lightning-input>
+                                        </div>
+                                   </div>
+                                   </template>
+                              </div>
+                         </template>
+
+                         <!-- Actions -->
+                         <div class="slds-align_absolute-center slds-m-top_large">
+                              <!-- <lightning-button label="Cancel"></lightning-button> -->
+                              <lightning-button
+                                   class="slds-m-left_small"
+                                   label="Generate Report"
+                                   onclick={handleGenerateReport}
+                                   variant="brand">
+                              </lightning-button>
+                         </div>
+
+                    </div>
+               </template>
+          </template>
+
+          <template if:true={isResultView}>
+
+               <template if:true={isShiftReport}>
+                    <div>
+
+                         <!-- Header -->
+                         <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
+                              <div>
+                                   <p class="slds-text-heading_medium">
+                                        Shift Report
+                                   </p>
+                                   <p class="slds-text-body_small">
+                                        Staff: {reportSummary.staffType} |
+                                        Period: {reportSummary.period}
+                                   </p>
+                              </div>
+
+                              <lightning-button
+                                   label="Back"
+                                   onclick={handleBackToBuilder}>
+                              </lightning-button>
+                         </div>
+                         
+                         <div class="table-container shiftReportTable">
+
+                         <!-- HEADER -->
+                         <div class="header-wrapper">
+                              <table class="staff-table" role="table">
+                                   <thead>
+                                        <tr>
+                                             <th>Staff Name</th>
+                                             <th>Date</th>
+                                             <th>Shift Type</th>
+                                             <th>Shift Time</th>
+                                             <th>Role</th>
+                                             <th>Participants</th>
+                                             <th>Status</th>
+                                        </tr>
+                                   </thead>
+                              </table>
+                         </div>
+
+                         <!-- BODY -->
+                         <div class="body-scroll custom-scroll tableHeight">
+                              <table class="staff-table">
+                                   <tbody>
+                                        <template for:each={recordsToDisplay} for:item="row">
+                                             <tr key={row.Id} class="table-row">
+
+                                             <td>
+                                                  <div class="avatar-name">
+                                                       <!-- <div class="avatar-circle">
+                                                            {row.staffName.charAt(0)}
+                                                       </div> -->
+                                                       <span class="avatar-text">
+                                                            {row.staffName}
+                                                       </span>
+                                                  </div>
+                                             </td>
+
+                                             <td>{row.date}</td>
+                                             <td>{row.shiftType}</td>
+                                             <td>{row.shiftTime}</td>
+                                             <td>{row.role}</td>
+                                             <td>{row.participants}</td>
+
+                                             <td>
+                                                  <span class="status-pill">
+                                                       {row.status}
+                                                  </span>
+                                             </td>
+
+                                             </tr>
+                                        </template>
+                                   </tbody>
+                              </table>
+                         </div>
+
+                         </div>
+
+                         <!-- Actions -->
+                         <div class="slds-align_absolute-center slds-m-top_large">
+                              <lightning-button
+                                   label="Back"
+                                   onclick={handleBackToBuilder}>
+                              </lightning-button>
+                              <lightning-button
+                                   class="slds-m-left_small"
+                                   label="Export"
+                                   variant="brand"
+                                   onclick={handleSummaryExportCSV}>
+                              </lightning-button>
+                         </div>
+
+                    </div>
+
+                    <template if:true={paginationVisible}>
+                         <!--Pagination Start-->
+                         <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread fixed-pagination" style="padding-top: 0.5em;">
+                              <!--RECORDS PER PAGE-->
+                              <div class="slds-col">
+                                   <div class="slds-list_inline slds-p-bottom_xx-small">
+                                        <span style="margin-top:5px;margin-left:10px;margin-right:5px;">Page Size:</span>
+                                        <label class="slds-text-color_weak" for="recordsPerPage"></label>
+                                        <div class="slds-select_container"> 
+                                             <select class="slds-select" id="recordsPerPage" onchange={handleRecordsPerPage}>
+                                             <template for:each={pageSizeOptions} for:item="option">
+                                                  <option key={option} value={option}>{option}</option>
+                                             </template> 
+                                             </select>
+                                        </div>
+                                   </div>
+                              </div>
+                              <!--PAGE NAVIGATION-->
+                              <div class="slds-align_absolute-center" style="height:5rem">
+                                   <lightning-button disabled={bDisableFirst} icon-name="utility:jump_to_left" label="First" class="slds-p-horizontal_x-small" alternative-text="first page" onclick={firstPage} ></lightning-button>
+                                   <lightning-button disabled={bDisableFirst} icon-name="utility:chevronleft" label="Previous" alternative-text="Previous" onclick={previousPage} style="margin-right:5px;"></lightning-button>
+                                   &nbsp;
+                                   <span class="slds-badge">Showing {pageNumber} &nbsp;of&nbsp; {totalPages} &nbsp;&nbsp;Page(s)</span>
+                                   &nbsp;
+                                   <lightning-button disabled={bDisableLast} icon-name="utility:chevronright" label="Next" alternative-text="Next" onclick={nextPage} class="slds-p-horizontal_x-small" icon-position="right"></lightning-button>
+                                   <lightning-button disabled={bDisableLast} icon-name="utility:jump_to_right" label="Last" alternative-text="last page" onclick={lastPage} icon-position="right"></lightning-button>
+                              </div>
+                              <!--TOTAL RECORDS-->
+                              <div class="slds-clearfix">
+                                   <div class="slds-float_right" style="margin-right:1%;">
+                                        <span class="slds-badge"> Total Records: {totalRecords}</span>
+                                   </div>
+                              </div>
+                         </div>
+                    </template>
+               </template>
+               
+                    <!-- <shift pagenation end> -->
+
+               <template if:true={isRejectedShiftReport}>
+
+                    <!-- SUMMARY HEADER -->
+                    <div class="slds-m-bottom_medium">
+                         <h2 class="slds-text-heading_medium">
+                              Rejected Shift Report
+                         </h2>
+                         <p class="slds-text-body_small">
+                              Period: {startDate} → {endDate}
+                         </p>
+                    </div>
+                    <div class="metrics-grid slds-m-bottom_medium">
+
+                    <div class="metric-card rejectedMetric">
+                         <div class="metric-content">
+                              <h3 class="metric-title">Total Rejected</h3>
+                              <p class="metric-value">{totalRejected}</p>
+                         </div>
+                    </div>
+
+                    <div class="metric-card rejectedMetricAlt">
+                         <div class="metric-content">
+                              <h3 class="metric-title">Unique Staff</h3>
+                              <p class="metric-value">{uniqueStaff}</p>
+                         </div>
+                    </div>
+
+                    <div class="metric-card rejectedMetricSoft">
+                         <div class="metric-content">
+                              <h3 class="metric-title">Avg / Week</h3>
+                              <p class="metric-value">{avgPerWeek}</p>
+                         </div>
+                    </div>
+
+                    <div class="metric-card rejectedMetricStrong">
+                         <div class="metric-content">
+                              <h3 class="metric-title">Most Rejected Role</h3>
+                              <p class="metric-value">{mostRejectedRole}</p>
+                         </div>
+                    </div>
+
+                    </div>
+
+                    <div class="table-container rejectedShiftTable">
+
+                    <!-- HEADER -->
+                    <div class="header-wrapper">
+                         <table class="staff-table">
+                              <thead>
+                                   <tr>
+                                        <th>Date</th>
+                                        <th>{staffPreferredName}</th>
+                                        <th>{facilityPreferredName}</th>
+                                        <th>Role</th>
+                                        <th>Shift Type</th>
+                                        <th>Timings</th>
+                                        <th>Comments</th>
+                                        <th>Reassigned To</th>
+                                        <th>Reassigned Time</th>
+                                   </tr>
+                              </thead>
+                         </table>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="body-scroll tableHeight custom-scroll">
+                         <table class="staff-table">
+                              <tbody>
+                                   <template for:each={rejectedRecordsToDisplay} for:item="row">
+                                        <tr key={row.Id}>
+                                        <td data-label="Date">{row.formattedDate}</td>
+                                        <td data-label="Staff">{row.staffName}</td>
+                                        <td data-label="Facility">{row.facility}</td>
+                                        <td data-label="Role">{row.role}</td>
+                                        <td data-label="Shift Type">{row.shiftType}</td>
+                                        <td data-label="Timings">{row.timings}</td>
+                                        <td data-label="Comments">{row.comments}</td>
+                                        <td data-label="Reassigned To">{row.reassignedStaffName}</td>
+                                        <td data-label="Reassigned Time">{row.reassignedDate}</td>
+                                        </tr>
+                                   </template>
+                              </tbody>
+                         </table>
+                    </div>
+                    </div>
+     
+                    <template if:true={rejectedPaginationVisible}>
+                         <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread fixed-pagination">
+
+                              <!-- Page Size -->
+                              <div class="slds-col">
+                                   <span>Page Size:</span>
+                                   <select class="slds-select"
+                                        onchange={handleRejectedRecordsPerPage}>
+                                        <template for:each={rejectedPageSizeOptions} for:item="opt">
+                                             <option key={opt} value={opt}>{opt}</option>
+                                        </template>
+                                   </select>
+                              </div>
+
+                              <!-- Navigation -->
+                              <div class="slds-align_absolute-center">
+                                   <lightning-button
+                                        disabled={rejectedDisableFirst}
+                                        label="First"
+                                        onclick={rejectedFirstPage}>
+                                   </lightning-button>
+
+                                   <lightning-button
+                                        disabled={rejectedDisableFirst}
+                                        label="Previous"
+                                        onclick={rejectedPreviousPage}>
+                                   </lightning-button>
+
+                                   <span class="slds-badge">
+                                        Showing {rejectedPageNumber}
+                                        of {rejectedTotalPages}
+                                   </span>
+
+                                   <lightning-button
+                                        disabled={rejectedDisableLast}
+                                        label="Next"
+                                        onclick={rejectedNextPage}>
+                                   </lightning-button>
+
+                                   <lightning-button
+                                        disabled={rejectedDisableLast}
+                                        label="Last"
+                                        onclick={rejectedLastPage}>
+                                   </lightning-button>
+                              </div>
+
+                              <!-- Total -->
+                              <div>
+                                   <span class="slds-badge">
+                                        Total Records: {rejectedTotalRecords}
+                                   </span>
+                              </div>
+
+                         </div>
+                    </template>
+
+                    <!-- Actions -->
+                    <div class="slds-align_absolute-center slds-m-top_large">
+                         <lightning-button
+                              label="Back"
+                              onclick={handleBackToBuilder}>
+                         </lightning-button>
+                         <lightning-button
+                              class="slds-m-left_small"
+                              label="Export"
+                              variant="brand"
+                              onclick={handleSummaryExportCSV}>
+                         </lightning-button>
+                    </div>
+               </template>
+               
+               <!-- <Pagenation> -->
+               
+
+                    <!-- <Pagenation End Rejected Shifts> -->
+
+               <template if:true={isPayslipReport}>
+                    <div>
+
+                    <!-- Header -->
+                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
+                         <div>
+                         <p class="slds-text-heading_medium">
+                              Payslips
+                         </p>
+                         <p class="slds-text-body_small">
+                              Staff: {reportSummary.staffType} |
+                              Period: {reportSummary.period}
+                         </p>
+                         </div>
+
+                         <lightning-button
+                         label="Back"
+                         onclick={handleBackToBuilder}>
+                         </lightning-button>
+                    </div>
+
+                    <div class="table-container payslipTable">
+
+                    <div class="header-wrapper">
+                         <table class="staff-table">
+                              <thead>
+                                   <tr>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Processed</th>
+                                        <th>Hours</th>
+                                        <th>Pre Tax</th>
+                                        <th>Post Tax</th>
+                                        <th>Gross</th>
+                                        <th>Tax</th>
+                                        <th>Reimbursement</th>
+                                        <th>Super</th>
+                                        <th>Voluntary</th>
+                                        <th>Net Pay</th>
+                                   </tr>
+                              </thead>
+                         </table>
+                    </div>
+
+                    <div class="body-scroll tableHeight custom-scroll">
+                         <table class="staff-table">
+                              <tbody>
+                                   <template for:each={payslipRecordsToDisplay} for:item="acc">
+                                        <tr key={acc.Id}>
+                                        <td data-label="Start">{acc.sDate}</td>
+                                        <td data-label="End">{acc.eDate}</td>
+                                        <td data-label="Processed">{acc.npdate}</td>
+                                        <td data-label="Hours">{acc.totalHours}</td>
+                                        <td data-label="Pre Tax">{acc.preTax}</td>
+                                        <td data-label="Post Tax">{acc.postTax}</td>
+                                        <td data-label="Gross">{acc.grossSalary}</td>
+                                        <td data-label="Tax">{acc.tax}</td>
+                                        <td data-label="Reimbursement">{acc.reimbursement}</td>
+                                        <td data-label="Super">{acc.superAnnuation}</td>
+                                        <td data-label="Voluntary">{acc.voluntarySuper}</td>
+                                        <td data-label="Net Pay">{acc.netPay}</td>
+                                        </tr>
+                                   </template>
+                              </tbody>
+                         </table>
+                    </div>
+
+                    </div>
+
+
+                         <!-- <Actions> -->
+                    <div class="slds-align_absolute-center slds-m-top_large">
+                         <lightning-button
+                         label="Back"
+                         onclick={handleBackToBuilder}>
+                         </lightning-button>
+                         <lightning-button
+                         class="slds-m-left_small"
+                         label="Export"
+                         variant="brand"
+                         onclick={handleOpenExport}>
+                         </lightning-button>
+                    </div>
+
+
+                    </div>
+
+                    <template if:true={payslipPaginationVisible}>
+     <!-- Pagination Start -->
+     <div
+          class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread fixed-pagination"
+          style="padding-top: 0.5em;"
+     >
+          <!-- RECORDS PER PAGE -->
+          <div class="slds-col">
+               <div class="slds-list_inline slds-p-bottom_xx-small">
+                    <span
+                         style="margin-top:5px;margin-left:10px;margin-right:5px;"
+                    >
+                         Page Size:
+                    </span>
+
+                    <div class="slds-select_container">
+                         <select
+                         class="slds-select"
+                         onchange={handlePayslipRecordsPerPage}
+                         >
+                         <template
+                              for:each={payslipPageSizeOptions}
+                              for:item="option"
+                         >
+                              <option
+                                   key={option}
+                                   value={option}
+                              >
+                                   {option}
+                              </option>
+                         </template>
+                         </select>
+                    </div>
+               </div>
+          </div>
+
+          <!-- PAGE NAVIGATION -->
+          <div class="slds-align_absolute-center" style="height:5rem">
+               <lightning-button
+                    disabled={payslipDisableFirst}
+                    icon-name="utility:jump_to_left"
+                    label="First"
+                    alternative-text="First page"
+                    onclick={payslipFirstPage}
+                    class="slds-p-horizontal_x-small"
+               >
+               </lightning-button>
+
+               <lightning-button
+                    disabled={payslipDisableFirst}
+                    icon-name="utility:chevronleft"
+                    label="Previous"
+                    alternative-text="Previous page"
+                    onclick={payslipPreviousPage}
+                    style="margin-right:5px;"
+               >
+               </lightning-button>
+
+               &nbsp;
+               <span class="slds-badge">
+                    Showing {payslipPageNumber}
+                    &nbsp;of&nbsp;
+                    {payslipTotalPages}
+                    &nbsp;Page(s)
+               </span>
+               &nbsp;
+
+               <lightning-button
+                    disabled={payslipDisableLast}
+                    icon-name="utility:chevronright"
+                    label="Next"
+                    alternative-text="Next page"
+                    onclick={payslipNextPage}
+                    class="slds-p-horizontal_x-small"
+                    icon-position="right"
+               >
+               </lightning-button>
+
+               <lightning-button
+                    disabled={payslipDisableLast}
+                    icon-name="utility:jump_to_right"
+                    label="Last"
+                    alternative-text="Last page"
+                    onclick={payslipLastPage}
+                    icon-position="right"
+               >
+               </lightning-button>
+          </div>
+
+          <!-- TOTAL RECORDS -->
+          <div class="slds-clearfix">
+               <div class="slds-float_right" style="margin-right:1%;">
+                    <span class="slds-badge">
+                         Total Records: {payslipTotalRecords}
+                    </span>
+               </div>
+          </div>
+     </div>
+     <!-- Pagination End -->
+               </template>
+               </template>
+
+               
+
+
+               <!-- <Payslips Pagenation end> -->
+
+               <template if:true={isTimesheetReport}>
+                    <div>
+          <h2 class="slds-text-heading_medium">Timesheet Report</h2>
+          <p class="slds-text-body_small">
+               Period: {ExportStartDate} → {ExportEndDate}
+          </p>
+          <!-- <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_medium">
+     <thead>
+          <tr>
+               <th scope="col">
+                    <div class="slds-truncate">Staff</div>
+               </th>
+
+               <template for:each={weekHeaders} for:item="d">
+                    <th key={d.key} class="slds-text-align_center">
+                         <div class="slds-text-title_caps">{d.dayLabel}</div>
+                         <div class="slds-text-body_small">{d.dateLabel}</div>
+                    </th>
+               </template>
+
+               <th scope="col"><div class="slds-truncate">Total (hr)</div></th>
+               <th scope="col"><div class="slds-truncate">Mileage (km)</div></th>
+               <th scope="col"><div class="slds-truncate">Expense</div></th>
+               <th scope="col"><div class="slds-truncate">Sleepover</div></th>
+               <th scope="col"><div class="slds-truncate">Variance</div></th>
+          </tr>
+     </thead>
+
+     <tbody>
+          <template for:each={memberSummaries} for:item="staff">
+               <tr key={staff.staffId}>
+
+                    <td>
+                         <div class="slds-truncate">
+                         {staff.nameToDisplay}
+                         </div>
+                    </td>
+
+                    <template for:each={staff.dayValues} for:item="cell">
+                         <td key={cell.date} class="slds-text-align_center">
+                         {cell.value}
+                         </td>
+                    </template>
+
+                    <td class="slds-text-align_center">
+                         {staff.totalHours}
+                    </td>
+                    <td class="slds-text-align_center">
+                         {staff.totalMileage}
+                    </td>
+                    <td class="slds-text-align_center">
+                         ${staff.totalExpense}
+                    </td>
+                    <td class="slds-text-align_center">
+                         {staff.totalSleepover}
+                    </td>
+                    <td class="slds-text-align_center">
+                         {staff.totalVariance}
+                    </td>
+
+               </tr>
+          </template>
+     </tbody>
+               </table> -->
+
+               <div class="table-container timesheetExportTable slds-m-top_medium">
+
+               <!-- HEADER -->
+               <div class="header-wrapper">
+                    <table class="staff-table" role="table">
+                         <thead>
+                              <tr>
+                                   <!-- Staff -->
+                                   <th class="table-th">Staff</th>
+
+                                   <!-- Dynamic Week Headers -->
+                                   <template for:each={weekHeaders} for:item="d">
+                                   <th key={d.key} class="table-th center">
+                                        <div class="day-label">{d.dayLabel}</div>
+                                        <div class="date-label">{d.dateLabel}</div>
+                                   </th>
+                                   </template>
+
+                                   <th class="table-th">Total (hr)</th>
+                                   <th class="table-th">Mileage (km)</th>
+                                   <th class="table-th">Expense</th>
+                                   <th class="table-th">Sleepover</th>
+                                   <th class="table-th">Variance</th>
+                              </tr>
+                         </thead>
+                    </table>
+               </div>
+
+               <!-- BODY -->
+               <div class="body-scroll custom-scroll tableHeight">
+                    <table class="staff-table">
+                         <tbody>
+                              <template for:each={memberSummaries} for:item="staff">
+                                   <tr key={staff.staffId} class="table-row">
+
+                                   <!-- Staff -->
+                                   <td class="table-td">
+                                        {staff.nameToDisplay}
+                                   </td>
+
+                                   <!-- Day values -->
+                                   <template for:each={staff.dayValues} for:item="cell">
+                                        <td
+                                             key={cell.date}
+                                             class="table-td center">
+                                             {cell.value}
+                                        </td>
+                                   </template>
+
+                                   <td class="table-td center">
+                                        {staff.totalHours}
+                                   </td>
+                                   <td class="table-td center">
+                                        {staff.totalMileage}
+                                   </td>
+                                   <td class="table-td center">
+                                        ${staff.totalExpense}
+                                   </td>
+                                   <td class="table-td center">
+                                        {staff.totalSleepover}
+                                   </td>
+                                   <td class="table-td center">
+                                        {staff.totalVariance}
+                                   </td>
+
+                                   </tr>
+                              </template>
+                         </tbody>
+                    </table>
+               </div>
+
+               </div>
+
+          <div class="slds-grid slds-grid_align-end slds-m-top_large">
+               <lightning-button
+                    label="Back"
+                    onclick={handleBackToBuilder}>
+               </lightning-button>
+
+               <lightning-button
+                    class="slds-m-left_small"
+                    label="Export"
+                    variant="brand"
+                    onclick={handleDownloadClickfortimesheet}>
+               </lightning-button>
+          </div>
+     </div>
+
+               </template>
+
+               <template if:true={isEfficiencyReport}>
+               <div class="slds-box slds-m-top_medium">
+
+                    <p class="slds-text-heading_medium slds-m-bottom_small">
+                         Over / Under Efficiency Report
+                    </p>
+                         <template if:true={metrics}>
+                         <div class="metrics-grid slds-m-bottom_medium">
+
+                              <div class="metric-card efficiencyUnder">
+                                   <div class="metric-content">
+                                        <h3 class="metric-title">Under Rostered</h3>
+                                        <p class="metric-value">{metrics.underRostered}</p>
+                                   </div>
+                              </div>
+
+                              <div class="metric-card efficiencyOver">
+                                   <div class="metric-content">
+                                        <h3 class="metric-title">Over Rostered</h3>
+                                        <p class="metric-value">{metrics.overRostered}</p>
+                                   </div>
+                              </div>
+
+                              <div class="metric-card efficiencyNeutral">
+                                   <div class="metric-content">
+                                        <h3 class="metric-title">Total Unallocated Hrs</h3>
+                                        <p class="metric-value">{metrics.totalUnallocatedHours}</p>
+                                   </div>
+                              </div>
+
+                              <div class="metric-card efficiencyStrong">
+                                   <div class="metric-content">
+                                        <h3 class="metric-title">Total Overtime Hrs</h3>
+                                        <p class="metric-value">{metrics.totalOvertimeHours}</p>
+                                   </div>
+                              </div>
+
+                         </div>
+                         </template>
+
+               <div class="table-container efficiencyStaffTable">
+
+               <!-- HEADER -->
+               <div class="header-wrapper">
+                    <table class="staff-table" role="table">
+                         <thead>
+                              <tr>
+                                   <th class="table-th">Staff Name</th>
+                                   <th class="table-th">Set Hrs (SH)</th>
+                                   <th class="table-th">Rostered Hrs (RH)</th>
+                                   <th class="table-th">Completed Hrs (CH)</th>
+                                   <th class="table-th">RH Variance</th>
+                                   <th class="table-th">CH Variance</th>
+                                   <th class="table-th">Status</th>
+                              </tr>
+                         </thead>
+                    </table>
+               </div>
+
+               <!-- BODY -->
+               <div class="body-scroll custom-scroll tableHeight">
+                    <table class="staff-table">
+                         <tbody>
+                              <template for:each={staffData} for:item="row">
+                                   <tr key={row.id} class="table-row">
+
+                                   <!-- Staff Name -->
+                                   <td class="table-td">
+                                        {row.name}
+                                   </td>
+
+                                   <td class="table-td">{row.setHours}</td>
+                                   <td class="table-td">{row.rosteredHours}</td>
+                                   <td class="table-td">{row.completedHours}</td>
+                                   <td class="table-td">{row.rhVariance}</td>
+                                   <td class="table-td">{row.chVariance}</td>
+
+                                   <!-- Status -->
+                                   <td class="table-td">
+                                        <span class={row.statusClass}>
+                                             {row.status}
+                                        </span>
+                                   </td>
+
+                                   </tr>
+                              </template>
+                         </tbody>
+                    </table>
+               </div>
+
+               </div>
+
+
+
+
+
+                    <div class="slds-align_absolute-center slds-m-top_large">
+                         <lightning-button
+                         label="Back"
+                         onclick={handleBackToBuilder}>
+                         </lightning-button>
+                         <lightning-button
+                         class="slds-m-left_small"
+                         label="Export"
+                         variant="brand"
+                         onclick={handleDownloadClickfortimesheet}>
+                         </lightning-button>
+                    </div>
+
+               </div>
+               </template>
+          </template>   
+
+          <!-- <===========EXPORT PART============> -->
+
+          <template if:true={isShiftReport}>
+               <template if:true={showExportModal}>
+                    <section role="dialog" class="slds-modal slds-fade-in-open">
+               <div class="slds-modal__container modal-custom">
+
+                    <!-- HEADER -->
+                    <header class="slds-modal__header headercustom">
+                         <h2 class="slds-modal__title slds-text-heading_medium slds-hyphenate h2custom">Export Shift Report</h2>
+                    </header>
+
+                    <!-- BODY -->
+                    <div class="slds-modal__content slds-p-around_medium custom-scroll">
+
+                         <!-- STEP 1 -->
+                         <!-- <div class="slds-m-bottom_medium">
+                              <strong>Step 1: Choose Report Type</strong>
+                              <lightning-radio-group
+                              options={exportTypeOptions}
+                              value={exportType}
+                              type="button"
+                              onchange={handleExportTypeChange}>
+                              </lightning-radio-group>
+                         </div> -->
+
+                         <!-- SUMMARY -->
+                         <!-- <template if:true={isSummary}>
+                              <p class="slds-text-body_small">
+                              Quick export with summary fields only.
+                              </p>
+                         </template> -->
+
+                         <!-- DETAILED -->
+                    <!-- <template if:true={isDetailed}>
+                              <div class="slds-grid slds-wrap">
+                              <template for:each={detailedFields} for:item="field">
+                                        
+
+                                   <div key={field.key} class="slds-size_1-of-2 slds-p-around_x-small">
+                                        <lightning-input
+                                             type="checkbox"
+                                             label={field.label}
+                                             checked={field.checked}
+                                             data-key={field.key}
+                                             onchange={handleDetailedFieldChange}>
+                                        </lightning-input>
+                                   </div>
+                              </template>
+                              </div>
+
+                              <div class="slds-m-top_medium">
+
+
+                              <lightning-combobox
+                                   label="Load Template"
+                                   value={selectedTemplateId}
+                                   options={templates}
+                                   onchange={handleTemplateChange}>
+                              </lightning-combobox>
+
+                              <lightning-button
+                                   class="slds-m-top_small"
+                                   label="Save Template"
+                                   onclick={openSaveTemplate}
+                              >
+                              </lightning-button>
+
+                              <template if:false={isNewTemplate}>
+                                   <lightning-button
+                                        class="slds-m-top_small"
+                                        label="Update Template"
+                                        onclick={updateTemplate}
+                                        disabled={isUpdateDisabled}>
+                                   </lightning-button>
+
+                                   <lightning-button-icon
+                                        class="slds-m-left_small"
+                                        icon-name="utility:delete"
+                                        alternative-text="Delete Template"
+                                        onclick={handleDeleteTemplate}
+                                        disabled={isDeleteDisabled}>
+                                   </lightning-button-icon>
+                              </template>
+
+                              </div>
+
+                                   
+                         </template> -->
+
+                    </div>
+
+                    <!-- FOOTER -->
+                    <footer class="slds-modal__footer">
+                         <lightning-button label="Cancel" 
+                         onclick={handleCloseExportModal}>
+                         </lightning-button>
+
+                         <template if:true={isSummary}>
+                              <lightning-button
+                              variant="brand"
+                              class="slds-m-left_small" 
+                              label="Export CSV"
+                              onclick={handleSummaryExportCSV}>
+                              </lightning-button>
+                         </template>
+
+                         <template if:true={isDetailed}>
+                              <lightning-button
+                              class="slds-m-left_small" 
+                              variant="brand"
+                              label="Export CSV"
+                              onclick={handleDetailedExportCSV}>
+                              </lightning-button>
+                         </template>
+                    </footer>
+
+               </div>
+                    </section>
+                    <div class="slds-backdrop slds-backdrop_open"></div>
+               </template>
+          </template>
+          
+          <!-- <==================EXPORT MODAL FOR REJECTED SHIFTS==============> -->
+          <template if:true={isRejectedShiftReport}>
+               <template if:true={showExportModal}>
+               <section role="dialog" class="slds-modal slds-fade-in-open">
+          <div class="slds-modal__container modal-custom">
+
+               <!-- HEADER -->
+               <header class="slds-modal__header headercustom">
+                    <h2 class="slds-modal__title slds-text-heading_medium slds-hyphenate h2custom">Export Rejected Shift Report</h2>
+               </header>
+
+               <!-- BODY -->
+               <div class="slds-modal__content slds-p-around_medium custom-scroll">
+
+                    <!-- STEP 1 -->
+                    <div class="slds-m-bottom_medium">
+                         <strong>Step 1: Choose Report Type</strong>
+                         <lightning-radio-group
+                         options={exportTypeOptions}
+                         value={exportType}
+                         type="button"
+                         onchange={handleExportTypeChange}>
+                         </lightning-radio-group>
+                    </div>
+
+                    <!-- SUMMARY -->
+                    <template if:true={isSummary}>
+                         <p class="slds-text-body_small">
+                         Quick export with summary fields only.
+                         </p>
+                    </template>
+
+                    <!-- DETAILED -->
+               <template if:true={isDetailed}>
+                    
+                    <p class="slds-text-body_small">
+                         Quick export with Detailed fields.
+                         </p>
+
+                              
+                    </template>
+
+               </div>
+
+               <!-- FOOTER -->
+               <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" 
+                    onclick={handleCloseExportModal}>
+                    </lightning-button>
+
+                    <template if:true={isSummary}>
+                         <lightning-button
+                         variant="brand"
+                         class="slds-m-left_small" 
+                         label="Export CSV"
+                         onclick={handleSummaryExportCSV}>
+                         </lightning-button>
+                    </template>
+
+                    <template if:true={isDetailed}>
+                         <lightning-button
+                         variant="brand"
+                         class="slds-m-left_small" 
+                         label="Export CSV"
+                         onclick={handleDetailedExportCSV}>
+                         </lightning-button>
+                    </template>
+               </footer>
+
+          </div>
+               </section>
+               <div class="slds-backdrop slds-backdrop_open"></div>
+
+               <!-- <export holder> -->
+          </template>
+               <!-- <Rejected holder> -->
+
+          </template>
+          <!-- <==================EXPORT MODAL FOR REJECTED SHIFTS  == END ==  ==============> -->
+
+          <!-- <==================EXPORT MODAL FOR PAYSLIPS ==============> -->
+          <template if:true={RejectedShiftexportFlag}>
+               <section
+                    role="dialog"
+                    tabindex="-1"
+                    aria-modal="true"
+                    class="slds-modal slds-fade-in-open"
+               >
+                    <div class="slds-modal__container">
+
+                         <!-- HEADER -->
+                         <header class="slds-modal__header">
+                              <h2 class="slds-text-heading_medium">
+                              Export CSV Report
+                              </h2>
+                         </header>
+
+                         <!-- BODY -->
+                         <div class="slds-modal__content slds-p-around_medium">
+
+                              <p class="slds-text-body_small slds-m-bottom_medium">
+                              Choose the level of detail you want in your export.
+                              </p>
+
+                              <!-- SUMMARY OPTION -->
+                              <div class="slds-box slds-m-bottom_small option-box">
+                              <lightning-input
+                                   type="radio"
+                                   name="exportType"
+                                   label="Summary Version"
+                                   value="summary"
+                                   checked={isSummary}
+                                   onchange={handleOptionChange}
+                              >
+                              </lightning-input>
+
+                              <p class="slds-text-body_small slds-m-left_large">
+                                   Includes: Date, Staff, Facility, Role, Shift Time, Participant,
+                                   Comments, Reassigned To, Reassigned Time,Rejected At
+                              </p>
+                              </div>
+
+                              <!-- DETAILED OPTION -->
+                              <div class="slds-box option-box">
+                              <lightning-input
+                                   type="radio"
+                                   name="exportType"
+                                   label="Detailed Version"
+                                   value="detailed"
+                                   checked={isDetailed}
+                                   onchange={handleOptionChange}
+                              >
+                              </lightning-input>
+
+                              <p class="slds-text-body_small slds-m-left_large">
+                                   Includes: All summary fields plus Address, Facility,
+                                   Complete timestamps, and full reassignment details
+                              </p>
+                              </div>
+
+                              <!-- INFO NOTE -->
+                              <div class="slds-notify slds-notify_alert slds-theme_info slds-m-top_medium">
+                              <span>
+                                   Note: This will export {totalRejectedshifts} rejected shift records.
+                              </span>
+                              </div>
+
+                         </div>
+
+                         <!-- FOOTER -->
+                         <footer class="slds-modal__footer slds-grid slds-grid_align-end">
+                              <lightning-button
+                              label="Cancel"
+                              onclick={handleCancel}
+                              class="slds-m-right_small"
+                              >
+                              </lightning-button>
+
+                              <lightning-button
+                              variant="brand"
+                              label="Export CSV"
+                              icon-name="utility:download"
+                              onclick={handleExport}
+                              >
+                              </lightning-button>
+                         </footer>
+
+                    </div>
+               </section>
+
+               <!-- BACKDROP -->
+               <div class="slds-backdrop slds-backdrop_open"></div>
+          </template>
+
+          <template if:true={isPayslipReport}>
+               <template if:true={showExportModal}>
+                    <section role="dialog" class="slds-modal slds-fade-in-open">
+                         <div class="slds-modal__container modal-custom">
+
+                              <header class="slds-modal__header headercustom">
+                                   <h2 class="slds-modal__title slds-text-heading_medium slds-hyphenate h2custom">
+                                   Export Payslips Report
+                                   </h2>
+                              </header>
+
+                              <div class="slds-modal__content slds-p-around_medium custom-scroll">
+                                   <p class="slds-text-body_small">
+                                   This will export all generated payslips as a detailed CSV.
+                                   </p>
+                              </div>
+
+                              <footer class="slds-modal__footer">
+                                   <lightning-button
+                                   label="Cancel"
+                                   onclick={handleCloseExportModal}>
+                                   </lightning-button>
+
+                                   <lightning-button
+                                   label="Export Payslips"
+                                   class="slds-m-left_small" 
+                                   variant="brand"
+                                   onclick={handlePayslipExport}>
+                                   </lightning-button>
+                              </footer>
+
+                         </div>
+                    </section>
+
+                    <div class="slds-backdrop slds-backdrop_open"></div>
+               </template>
+          </template>
+
+          <!-- <=================TIME SHEETS================> -->
+
+          <template if:true={showExportModal}>
+               <template if:true={isTimesheetReport}>
+                    <section role="dialog" class="slds-modal slds-fade-in-open">
+                         <div class="slds-modal__container modal-custom">
+
+                              <header class="slds-modal__header headercustom">
+                                   <h2 class="slds-modal__title slds-text-heading_medium slds-hyphenate h2custom">Export Timesheet</h2>
+                              </header>
+
+                              <div class="slds-modal__content slds-p-around_medium custom-scroll">
+                                   <lightning-radio-group
+                                   label="Export Format"
+                                   options={exportFormatOptions}
+                                   value={exportFormat}
+                                   onchange={handleExportFormatChange}>
+                                   </lightning-radio-group>
+                              </div>
+
+                              <footer class="slds-modal__footer">
+                                   <lightning-button
+                                   label="Cancel"
+                                   onclick={handleCloseExportModal}>
+                                   </lightning-button>
+
+                                   <lightning-button
+                                   label="Download"
+                                   class="slds-m-left_small" 
+                                   variant="brand"
+                                   onclick={handleConfirmExport}>
+                                   </lightning-button>
+                              </footer>
+
+                         </div>
+                    </section>
+                    <div class="slds-backdrop slds-backdrop_open"></div>
+               </template>
+          </template>
+
+
+          <template if:true={showSaveNameModal}>
+     <section role="dialog" class="slds-modal slds-fade-in-open">
+          <div class="slds-modal__container modal-custom slds-modal_small">
+
+               <header class="slds-modal__header headercustom">
+                    <h2 class="slds-modal__title slds-text-heading_medium slds-hyphenate h2custom">Save Template</h2>
+               </header>
+
+               <div class="slds-modal__content slds-p-around_medium custom-scroll">
+                    <lightning-input
+                         label="Template Name"
+                         value={newTemplateName}
+                         onchange={handleTemplateNameChange}
+                         required>
+                    </lightning-input>
+               </div>
+
+               <footer class="slds-modal__footer">
+                    <lightning-button
+                         label="Cancel"
+                         onclick={closeSaveNameModal}>
+                    </lightning-button>
+
+                    <lightning-button
+                         variant="brand"
+                         class="slds-m-left_small" 
+                         label="Save"
+                         onclick={saveTemplate}
+                         disabled={isSaveTemplateConfirmDisabled}>
+                    </lightning-button>
+               </footer>
+
+          </div>
+     </section>
+
+     <div class="slds-backdrop slds-backdrop_open"></div>
+          </template>
+     <!-- < work above this> -->
+     </div>
+   </div>
+
+</template>
